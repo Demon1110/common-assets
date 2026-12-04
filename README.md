@@ -5,7 +5,7 @@
 页面地址前缀：
 
 ```
-https://demon1110.github.io/common-assets/
+https://assets.cary.fun/
 ```
 
 Pages 响应带 `Access-Control-Allow-Origin: *`，所以跨域 `fetch` 是被允许的——这一点是它和 GitHub Release 附件最大的区别（Release 附件不发 CORS 头，浏览器拿不到）。
@@ -14,7 +14,8 @@ Pages 响应带 `Access-Control-Allow-Origin: *`，所以跨域 `fetch` 是被�
 
 | 目录 | 内容 | 引用示例 |
 | --- | --- | --- |
-| `glyph-fonts/` | 字体字形查看器（font-glyph）用到的 34 款字体：33 个 `.woff` + 1 个 `.ttf` | `https://demon1110.github.io/common-assets/glyph-fonts/YaYuanGuYin-1.woff` |
+| `glyph-fonts/` | 字体字形查看器（font-glyph）用到的 34 款字体：33 个 `.woff` + 1 个 `.ttf` | `https://assets.cary.fun/glyph-fonts/YaYuanGuYin-1.woff` |
+| `glyph-fonts/ttf/` | 上面 34 款字体的原始文件备份：33 个 `.ttf` + 2 个 `.otf`，共 302.37 MB，只作源文件归档 | `https://assets.cary.fun/glyph-fonts/ttf/YaYuanGuYin-1.ttf` |
 | `images/` | 预留：跨项目共用的插图、图标、示例图 | — |
 | `data/` | 预留：公共示例数据、字典表 | — |
 
