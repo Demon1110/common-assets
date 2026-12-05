@@ -52,6 +52,25 @@ gh api repos/Demon1110/common-assets/pages/builds/latest --jq '.status'
 - 不要提交 `.woff2` 给 `opentype.js` 用：它需要 brotli 解码，库本身不支持
 - Pages 站点总容量上限 1 GB，单个文件上限 100 MB（GitHub 硬限制）
 
+## 字体打包约束：`vhea` 版本必须是 1.0
+
+浏览器 `new FontFace()` 加载站点字体时，Chrome 会先用 OTS（OpenType Sanitizer）把整份字体体检一遍，任何一张表不合规都是**整份丢弃**，前端只能拿到一句含糊的 `NetworkError` / `Invalid font data`。
+
+最容易踩的一条是 `vhea`（竖排表头）的版本号：规范只认 `0x00010000`。相当一批商业字库导出时写成 `0x00010001`（含 Apple 的 `0x00011000`），Chrome 直接判非法。竖向度量对横排中文毫无用处，所以遇到时把版本号降回 1.0 即可，字形、度量和压缩体积都不受影响。
+
+```python
+from fontTools.ttLib import TTFont
+
+f = TTFont(path)                       # 裸 ttf / otf 都支持
+if 'vhea' in f:
+    f['vhea'].tableVersion = 0x00010000
+f.save(path)                           # woff 加参数 f.flavor = 'woff' 再 save
+```
+
+2026-12 那次提交用这个办法修了 7 款字体：美人篆、翠竹仙鹤瘦金书、宋徽宗国宝瘦金书（原 `0x00010001`），顺聚教育、小豆岛默默之草书简、字小魂丹青行书、字魂精灵体（原 `0x00011000`）。替换前后字节数完全一致，只改了 4 个字节加一张表的校验和。
+
+顺带两条经验：`ttcf` 开头的字体集合（`.ttc` / `.otc`）浏览器不接受，必须先拆成单个 ttf；自己写脚本重打包 WOFF 很容易产出 fontTools 能读、Chrome 却拒的文件，改字体请走 fontTools。
+
 ## 授权声明
 
 `glyph-fonts/` 里的字体来自各家字库，仅用于字形结构研究与本地演示。其中带 `_trial`、`Non-Commercial Use` 标识的商业字体**不得再分发或商用**，若用于对外产品请替换为可商用字体（如思源、霞鹜系列）。本仓库公开可见不代表授权转移。
